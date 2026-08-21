@@ -1,123 +1,76 @@
 package com.example.movietvartist.presentation.actor
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
 import androidx.databinding.DataBindingUtil
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.TransitionOptions
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.example.movietvartist.R
 import com.example.movietvartist.data.model.actors.Actor
-import com.example.movietvartist.data.model.tvshow.TvShow
 import com.example.movietvartist.databinding.ListItemBinding
 
-/**
- * Adapter for the tv.
- *
- * DataBinding should be the type of the list item.
- *
- * Extend ViewHolder class for the inner class, and Adapter for outer.
- */
-class ActorAdapter : RecyclerView.Adapter<ActorAdapter.ActorViewHolder>() {
+class ActorAdapter : ListAdapter<Actor, ActorAdapter.ActorViewHolder>(DIFF_CALLBACK) {
 
-    /**
-     * Must first define an array list of your data type.
-     * Then create a method to set that list.
-     */
-    private val actorList = ArrayList<Actor>()
-    fun setList(actor: List<Actor>) {
-        actorList.clear()
-        actorList.addAll(actor)
+    fun setList(actors: List<Actor>) {
+        submitList(actors.toList())
     }
 
-    /**
-     * Separate class that we use to create our ViewHolder.
-     *
-     * Must pass in our DataBinding variable in our constructor.
-     *
-     * This classes main purpose is to allow our implemented methods to call
-     * on it for their necessary functionality.
-     *
-     * I.E. fun bind() called by onBindViewHolder to bind its views.
-     */
-
-    class ActorViewHolder(val binding: ListItemBinding) : RecyclerView.ViewHolder(binding.root) {
+    class ActorViewHolder(private val binding: ListItemBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(actor: Actor) {
             binding.apply {
-                titleTextView.text = actor.name
-                /**
-                 * according to the documentation, we have to add the source in order
-                 * to display the image.
-                 *
-                 * Then we use Glide to help display the image from the URL.
-                 *
-                 * posterPath is the image.
-                 */
-                val posterURL = "https://image.tmdb.org/t/p/w500" + actor.profilePath
-                Glide.with(binding.imageView.context)
-                    .load(posterURL)
+                titleTextView.text = actor.name?.takeIf { it.isNotBlank() }
+                    ?: root.context.getString(R.string.unknown_artist)
+                descriptionLabel.visibility = View.GONE
+                descriptionTextView.visibility = View.GONE
+                releaseDateLabel.visibility = View.GONE
+                releaseDateTextView.visibility = View.GONE
+
+                val profileUrl = actor.profilePath?.let { IMAGE_BASE_URL + it }
+                Glide.with(imageView)
+                    .load(profileUrl)
+                    .placeholder(R.drawable.movie)
+                    .error(R.drawable.movie)
+                    .centerCrop()
                     .transition(DrawableTransitionOptions.withCrossFade())
-                    .into(binding.imageView)
+                    .into(imageView)
             }
         }
 
-        /**
-         * Get our linear layout ID so I can use it for animation in onBindViewHolder()
-         */
-        val linearListItem = binding.linearListItem
-
-        /**
-         * companion object used to store a method needed for the onCreateViewHolder to
-         * inflate the list item layout.
-         *
-         * We could do this in the onCreateViewHolder but it's not recommended.
-         * Best practice for Separation of Concerns.
-         */
         companion object {
-            fun inflateFrom(parent: ViewGroup): ActorAdapter.ActorViewHolder {
-                // get an instance of layout inflater
-                val layoutInflater = LayoutInflater.from(parent.context)
-                // need data binding object of list_item layout
+            fun inflateFrom(parent: ViewGroup): ActorViewHolder {
                 val binding: ListItemBinding = DataBindingUtil.inflate(
-                    layoutInflater, R.layout.list_item, parent, false
+                    LayoutInflater.from(parent.context),
+                    R.layout.list_item,
+                    parent,
+                    false
                 )
-                return ActorAdapter.ActorViewHolder(binding)
+                return ActorViewHolder(binding)
             }
         }
     }
 
-    /**
-     * This is where we inflate the list item using our companion object from our
-     * inflateFrom method we created in the ViewHolder class.
-     */
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int):
-            ActorAdapter.ActorViewHolder = ActorAdapter.ActorViewHolder.inflateFrom(parent)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActorViewHolder =
+        ActorViewHolder.inflateFrom(parent)
 
-    /**
-     * Used to display data on the list item; bind data to its position to be
-     * displayed.
-     *
-     * Position represents the count value of each list_item.
-     *
-     * Here is where we can attach animations to our items as they are.
-     */
-    override fun onBindViewHolder(holder: ActorAdapter.ActorViewHolder, position: Int) {
-        holder.bind(actorList[position])
-        holder.linearListItem.startAnimation(
-            AnimationUtils
-                .loadAnimation(holder.itemView.context, R.anim.in_from_bottom)
-        )
+    override fun onBindViewHolder(holder: ActorViewHolder, position: Int) {
+        holder.bind(getItem(position))
     }
 
-    /**
-     * Typically used just to return the size of the entire list.
-     *
-     * RecyclerView library will create separate rows based on the count.
-     */
+    private companion object {
+        const val IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500"
 
-    override fun getItemCount(): Int = actorList.size
+        val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Actor>() {
+            override fun areItemsTheSame(oldItem: Actor, newItem: Actor): Boolean =
+                oldItem.id == newItem.id
 
+            override fun areContentsTheSame(oldItem: Actor, newItem: Actor): Boolean =
+                oldItem == newItem
+        }
+    }
 }

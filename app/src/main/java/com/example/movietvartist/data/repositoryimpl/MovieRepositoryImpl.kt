@@ -7,115 +7,81 @@ import com.example.movietvartist.data.repositoryimpl.local.movie.MovieLocalDataS
 import com.example.movietvartist.data.repositoryimpl.remote.movie.MovieRemoteDataSource
 import com.example.movietvartist.domain.repository.MovieRepository
 
-/**
- * This layer is responsible for implementing the methods outlined in our
- * repository layer.
- *
- *
- * get() returns the list of all the list.
- *
- * update() updates the database with the new list.
- *
- * In order to implement those functionalities, we need a remote, local, and cache
- * data source.
- *
- * In clean architecture, we always use public interfaces to communicate
- * between components.
- *
- * So we create interfaces for all 3 data sources, and use them as parameters.
- */
 class MovieRepositoryImpl(
     private val movieRemoteDataSource: MovieRemoteDataSource,
     private val movieLocalDataSource: MovieLocalDataSource,
     private val movieCacheDataSource: MovieCacheDataSource
-    ): MovieRepository {
+) : MovieRepository {
 
-    override suspend fun getMovies(): List<Movie>? {
-        return getMoviesFromCache()
+    override suspend fun getMovies(): List<Movie> = getMoviesFromCache()
+
+    override suspend fun updateMovies(): List<Movie> {
+        val freshMovies = getMoviesFromApi()
+        if (freshMovies.isNullOrEmpty()) {
+            Log.w(TAG, "Movie refresh returned no data; keeping the last successful list")
+            return getMoviesFromCache()
+        }
+
+        movieLocalDataSource.clearAll()
+        movieLocalDataSource.saveMoviesToDB(freshMovies)
+        movieCacheDataSource.saveMoviesToCache(freshMovies)
+        return freshMovies
     }
 
-    override suspend fun updateMovies(): List<Movie>? {
-        /**
-         * In order to update a new list, we have to get data from the api first.
-         *
-         * Must create reference to a newList, clear the list, then save it to the DB,
-         * and to the cache. Then return the list.
-         */
-        val newListOfMovies = getMoviesFromApi()
-        movieLocalDataSource.clearALl()
-        movieLocalDataSource.saveMoviesToDB(newListOfMovies)
-        movieCacheDataSource.saveMoviesToCache(newListOfMovies)
-        return newListOfMovies
-    }
-
-    /**
-     * Now we create a method to get the api, database, and cache using those data sources.
-     *
-     * first, we do so from our API which returns the entire list of movies.
-     *
-     * We call on our remote data source we created to do so in a try-catch block for error
-     * handling.
-     */
-
-    suspend fun getMoviesFromApi(): List<Movie> {
-        lateinit var movieList: List<Movie>
-        try {
+    private suspend fun getMoviesFromApi(): List<Movie>? {
+        return try {
             val response = movieRemoteDataSource.getMovies()
-            val body = response.body()
-            if(body!=null){
-                movieList = body.movies
+            if (!response.isSuccessful) {
+                Log.w(TAG, "Movie request failed with HTTP ${response.code()}")
+                null
+            } else {
+                response.body()?.movies
             }
         } catch (exception: Exception) {
-            Log.i("MyTag", exception.message.toString())
+            Log.w(TAG, "Unable to load movies from the network", exception)
+            null
         }
-        return movieList
     }
 
-    /**
-     * Now we must get movies from our database.
-     *
-     * If there is no data, we must take data from the api and save it to the database.
-     */
-    suspend fun getMoviesFromDB():List<Movie> {
-        lateinit var movieList: List<Movie>// create reference to list of movies
-
-        try {
-            movieList = movieLocalDataSource.getMoviesFromDB()
-            } catch (exception: Exception) {
-            Log.i("MYTAG", exception.message.toString())
+    private suspend fun getMoviesFromDB(): List<Movie> {
+        val storedMovies = try {
+            movieLocalDataSource.getMoviesFromDB()
+        } catch (exception: Exception) {
+            Log.w(TAG, "Unable to read movies from the database", exception)
+            emptyList()
         }
 
-        if(movieList.isNotEmpty()) {
-            return movieList
-        } else {
-            movieList = getMoviesFromApi()
-            movieLocalDataSource.saveMoviesToDB(movieList)
+        if (storedMovies.isNotEmpty()) {
+            return storedMovies
         }
 
-        return movieList
+        val remoteMovies = getMoviesFromApi().orEmpty()
+        if (remoteMovies.isNotEmpty()) {
+            movieLocalDataSource.saveMoviesToDB(remoteMovies)
+        }
+        return remoteMovies
     }
 
-    /**
-     * Essentially, if cache data is available, system will return them
-     *
-     * if not, it will take them from the database and save them to the cache.
-     */
-    suspend fun getMoviesFromCache():List<Movie> {
-        lateinit var movieList: List<Movie>
-
-        try {
-            movieList = movieCacheDataSource.getMoviesFromCache()
-            } catch (exception: Exception) {
-            Log.i("MYTAG", exception.message.toString())
+    private suspend fun getMoviesFromCache(): List<Movie> {
+        val cachedMovies = try {
+            movieCacheDataSource.getMoviesFromCache()
+        } catch (exception: Exception) {
+            Log.w(TAG, "Unable to read movies from the in-memory cache", exception)
+            emptyList()
         }
 
-        if(movieList.isNotEmpty()) {
-            return movieList
-        } else {
-            movieList = getMoviesFromDB()
-            movieCacheDataSource.saveMoviesToCache(movieList)
+        if (cachedMovies.isNotEmpty()) {
+            return cachedMovies
         }
 
-        return movieList
+        val storedMovies = getMoviesFromDB()
+        if (storedMovies.isNotEmpty()) {
+            movieCacheDataSource.saveMoviesToCache(storedMovies)
+        }
+        return storedMovies
+    }
+
+    private companion object {
+        const val TAG = "MovieRepository"
     }
 }

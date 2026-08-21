@@ -2,13 +2,6 @@ package com.example.movietvartist.data.repositoryimpl.local.actor
 
 import com.example.movietvartist.data.database.dao.ActorDao
 import com.example.movietvartist.data.model.actors.Actor
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-
-/**
- * Here is where we define the member functions outline in our Local interface.
- */
 
 class ActorLocalDataSourceImpl(private val actorDao: ActorDao)
     : ActorLocalDataSource {
@@ -18,14 +11,10 @@ class ActorLocalDataSourceImpl(private val actorDao: ActorDao)
     }
 
     override suspend fun saveActorsToDB(actors: List<Actor>) {
-        CoroutineScope(Dispatchers.IO).launch {
-            actorDao.saveActors(actors)
-        }
+        actorDao.saveActors(actors)
     }
 
-    override suspend fun clearALl() {
-        CoroutineScope(Dispatchers.IO).launch {
-            actorDao.deleteAllActors()
-        }
+    override suspend fun clearAll() {
+        actorDao.deleteAllActors()
     }
 }

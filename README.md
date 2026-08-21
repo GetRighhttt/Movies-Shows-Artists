@@ -1,71 +1,61 @@
-## **Movies, Tv Shows, & Artists**
+# MovieTVArtist
 
-## **Introduction**
-<p>This application incorporates clean code architectural design techniques.<br></p>
-<p>It receives input from an API, displays 3 different recycler views of the responses from<br>
-those API calls, and saves a cached stored copy of the list, and saves an additional copy in <br>
-a room database. It also has an update button to update each list.</p> 
+MovieTVArtist is a compact Android discovery app for finding something worth watching and the people behind it. It pulls current movies, shows, and popular artists from TMDB, displays them in focused collections, and keeps the last successful results available through an in-memory cache and Room database.
 
-## **Installation**
-1. Have Android Studio downloaded.
-2. Clone the repository into Android Studio: **`git clone: git@github.com:GetRighhttt/MovieTVArtist.git`**
+![MovieTVArtist home screen](docs/screenshots/home.png)
 
-## **Usage**
+![MovieTVArtist movie collection](docs/screenshots/movies.png)
+
+## What it does
+
+- Browses movies currently playing.
+- Browses shows currently on the air.
+- Browses popular artists.
+- Refreshes each collection from the network without discarding the last good data when a request fails.
+- Uses Room for local persistence and an in-memory cache for fast repeat visits.
+- Uses a clean separation between presentation, domain use cases, data sources, repositories, and dependency injection.
+
+## Run it locally
 
 1. Open the project in Android Studio.
+2. Provide a TMDB API key without committing it to the repository:
 
-2. Modify the source code to fit your needs.
+   ```bash
+   export TMDB_API_KEY=your_tmdb_api_key
+   ```
 
-3. Build the project.
+   Android Studio users can also add `TMDB_API_KEY=your_tmdb_api_key` to their user-level Gradle properties file.
 
-4. Start the project.
+3. Sync the project and run the `app` configuration on an Android 8.0+ device or emulator.
 
-5. Use the project as desired.
+The project targets the current Android toolchain used by this modernization pass: JDK 17, Gradle 9.7.1, Android Gradle Plugin 9.3.0, and compile/target SDK 37.
 
-## **Contributing**
-1. Fork the repository.
+## Architecture
 
-2. Create a new branch for your changes.
+The app follows a one-way dependency direction:
 
-3. Make your changes.
+```text
+Presentation → Domain use cases → Repository interfaces ← Data implementations
+                                      ↑
+                         Dagger binds the implementation
+```
 
-4. Write tests to cover your changes.
+The ViewModels receive use cases. The use cases depend on repository interfaces from the domain layer. Only the data/DI graph knows about `MovieRepositoryImpl`, `TvShowRepositoryImpl`, and `ActorRepositoryImpl`.
 
-5. Run the tests to ensure they pass.
+## Stack
 
-6. Commit your changes.
-
-7. Push your changes to your forked repository.
-
-8. Submit a pull request.
-
-## **Demo**
-#### Here is a list of all the features used in this application:
-
-- Clean Code Architecture Package Structure
-- SOLID principle
-- DRY principle
-- Retrofit2
-- API(3 different responses; One BASE_URL)
-- Coroutines
-- RoomDatabase
-- Remote, Local, and Cache DataSources
-- Dagger2
-- MVVM
-- View Model
-- Live Data
-- Navigation - SafeArgs
+- Kotlin and Android Views with Data Binding
+- MVVM and LiveData
+- Dagger 2 with KSP
+- Retrofit, OkHttp, and Gson
+- Room
 - Glide
-- Recycler View
-- Recycler View Animations
-- Data Binding
-<hr>
+- Material Components
 
-### APP PREVIEW :
+## Attribution
 
-https://github.com/user-attachments/assets/f4a5a589-9cff-432e-b139-7c8b7b5f2630
+Movie and television data and imagery are provided by [TMDB](https://www.themoviedb.org/). This project is not endorsed or certified by TMDB.
 
-## **Contact**
+## License
 
-If you have any questions or comments, please contact **stefanbusiness95@gmail.com**.
-
+See [LICENSE](LICENSE).
