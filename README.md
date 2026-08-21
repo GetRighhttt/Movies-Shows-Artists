@@ -2,9 +2,18 @@
 
 MovieTVArtist is a compact Android discovery app for finding something worth watching and the people behind it. It pulls current movies, shows, and popular artists from TMDB, displays them in focused collections, and keeps the last successful results available through an in-memory cache and Room database.
 
-![MovieTVArtist home screen](docs/screenshots/home.png)
+## Screenshots
 
-![MovieTVArtist movie collection](docs/screenshots/movies.png)
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home.png" width="260" alt="MovieTVArtist home screen"></td>
+    <td><img src="docs/screenshots/movies.png" width="260" alt="MovieTVArtist movies screen"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/artists.png" width="260" alt="MovieTVArtist artists screen"></td>
+    <td><img src="docs/screenshots/shows.png" width="260" alt="MovieTVArtist shows screen"></td>
+  </tr>
+</table>
 
 ## What it does
 
