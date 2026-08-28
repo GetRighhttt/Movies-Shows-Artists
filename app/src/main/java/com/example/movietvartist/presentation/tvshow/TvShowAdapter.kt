@@ -11,6 +11,7 @@ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.example.movietvartist.R
 import com.example.movietvartist.data.model.tvshow.TvShow
 import com.example.movietvartist.databinding.ListItemBinding
+import com.example.movietvartist.presentation.tmdbImageUrl
 
 class TvShowAdapter(
     private val onTvShowClick: (TvShow) -> Unit
@@ -40,9 +41,8 @@ class TvShowAdapter(
                 releaseDateTextView.text = tvShow.firstAirDate?.takeIf { it.isNotBlank() }
                     ?: root.context.getString(R.string.release_date_unknown)
 
-                val posterUrl = tvShow.posterPath?.let { IMAGE_BASE_URL + it }
                 Glide.with(imageView)
-                    .load(posterUrl)
+                    .load(tmdbImageUrl(tvShow.posterPath))
                     .placeholder(R.drawable.movie)
                     .error(R.drawable.movie)
                     .centerCrop()
@@ -75,8 +75,6 @@ class TvShowAdapter(
     }
 
     private companion object {
-        const val IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500"
-
         val DIFF_CALLBACK = object : DiffUtil.ItemCallback<TvShow>() {
             override fun areItemsTheSame(oldItem: TvShow, newItem: TvShow): Boolean =
                 oldItem.id == newItem.id

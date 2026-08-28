@@ -13,6 +13,7 @@ import com.example.movietvartist.R
 import com.example.movietvartist.databinding.ActivityDetailsBinding
 import com.example.movietvartist.presentation.applySystemBarInsets
 import com.example.movietvartist.presentation.configureEdgeToEdge
+import com.example.movietvartist.presentation.tmdbImageUrl
 
 class DetailsActivity : AppCompatActivity() {
 
@@ -63,9 +64,8 @@ class DetailsActivity : AppCompatActivity() {
             R.string.details_image_description,
             title
         )
-        val imageUrl = content.imagePath?.let { IMAGE_BASE_URL + it }
         Glide.with(binding.detailsImage)
-            .load(imageUrl)
+            .load(tmdbImageUrl(content.imagePath))
             .placeholder(R.drawable.image_placeholder)
             .error(R.drawable.image_placeholder)
             .centerCrop()
@@ -84,8 +84,6 @@ class DetailsActivity : AppCompatActivity() {
         private const val EXTRA_IMAGE_PATH = "details_image_path"
         private const val EXTRA_OVERVIEW = "details_overview"
         private const val EXTRA_METADATA_VALUE = "details_metadata_value"
-        private const val IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w780"
-
         fun createIntent(context: Context, content: DetailsContent) =
             Intent(context, DetailsActivity::class.java).apply {
                 putExtra(EXTRA_TYPE, content.type.name)

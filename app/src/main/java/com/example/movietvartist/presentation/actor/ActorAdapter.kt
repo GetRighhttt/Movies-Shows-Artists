@@ -12,6 +12,7 @@ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.example.movietvartist.R
 import com.example.movietvartist.data.model.actors.Actor
 import com.example.movietvartist.databinding.ListItemBinding
+import com.example.movietvartist.presentation.tmdbImageUrl
 
 class ActorAdapter(
     private val onActorClick: (Actor) -> Unit
@@ -41,9 +42,8 @@ class ActorAdapter(
                 releaseDateLabel.visibility = View.GONE
                 releaseDateTextView.visibility = View.GONE
 
-                val profileUrl = actor.profilePath?.let { IMAGE_BASE_URL + it }
                 Glide.with(imageView)
-                    .load(profileUrl)
+                    .load(tmdbImageUrl(actor.profilePath))
                     .placeholder(R.drawable.movie)
                     .error(R.drawable.movie)
                     .centerCrop()
@@ -76,8 +76,6 @@ class ActorAdapter(
     }
 
     private companion object {
-        const val IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500"
-
         val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Actor>() {
             override fun areItemsTheSame(oldItem: Actor, newItem: Actor): Boolean =
                 oldItem.id == newItem.id
