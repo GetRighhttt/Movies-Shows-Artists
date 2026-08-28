@@ -62,6 +62,10 @@ Movies, shows, and artists all map into one presentation-level `DetailsContent` 
 
 The selected item comes from the app’s existing cached or persisted collection, so opening details does not require another API request. List and detail images are also parsed through one canonical TMDB `w500` URL builder. Using the same URL in both places gives Glide the same cache key, allowing the details screen to reuse an image already loaded by the collection screen.
 
+### Launch experience
+
+The launcher uses AndroidX SplashScreen rather than a dedicated splash activity. A starting theme gives Android the branded background and icon immediately while the process starts, then `postSplashScreenTheme` hands the existing `HomeActivity` back to the regular app theme. This avoids duplicate splash screens on Android 12+, adds no artificial loading delay, and provides the same launch behavior on the app’s older supported Android versions.
+
 ## Stack
 
 - Kotlin and Android Views with Data Binding

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityOptionsCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.databinding.DataBindingUtil
 import com.example.movietvartist.R
 import com.example.movietvartist.databinding.ActivityMainBinding
@@ -16,7 +17,15 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setOnExitAnimationListener { provider ->
+            provider.view.animate()
+                .alpha(0f)
+                .setDuration(180L)
+                .withEndAction(provider::remove)
+                .start()
+        }
         configureEdgeToEdge()
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
         binding.root.applySystemBarInsets(applyTop = true, applyBottom = true)

@@ -1,9 +1,7 @@
 package com.example.movietvartist.presentation.actor
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -11,8 +9,9 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.example.movietvartist.R
 import com.example.movietvartist.data.model.actors.Actor
-import com.example.movietvartist.databinding.ListItemBinding
+import com.example.movietvartist.databinding.ListItemArtistBinding
 import com.example.movietvartist.presentation.tmdbImageUrl
+import java.util.Locale
 
 class ActorAdapter(
     private val onActorClick: (Actor) -> Unit
@@ -23,32 +22,31 @@ class ActorAdapter(
     }
 
     class ActorViewHolder(
-        private val binding: ListItemBinding,
+        private val binding: ListItemArtistBinding,
         private val onActorClick: (Actor) -> Unit
     ) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(actor: Actor) {
             binding.apply {
-                titleTextView.text = actor.name?.takeIf { it.isNotBlank() }
+                artistName.text = actor.name?.takeIf { it.isNotBlank() }
                     ?: root.context.getString(R.string.unknown_artist)
                 cardView.contentDescription = root.context.getString(
                     R.string.open_details,
-                    titleTextView.text
+                    artistName.text
                 )
                 cardView.setOnClickListener { onActorClick(actor) }
-                descriptionLabel.visibility = View.GONE
-                descriptionTextView.visibility = View.GONE
-                releaseDateLabel.visibility = View.GONE
-                releaseDateTextView.visibility = View.GONE
+                artistPopularity.text = actor.popularity
+                    ?.let { String.format(Locale.US, "%.1f", it) }
+                    ?: root.context.getString(R.string.popularity_unknown)
 
-                Glide.with(imageView)
+                Glide.with(artistImage)
                     .load(tmdbImageUrl(actor.profilePath))
-                    .placeholder(R.drawable.movie)
-                    .error(R.drawable.movie)
+                    .placeholder(R.drawable.image_placeholder)
+                    .error(R.drawable.image_placeholder)
                     .centerCrop()
                     .transition(DrawableTransitionOptions.withCrossFade())
-                    .into(imageView)
+                    .into(artistImage)
             }
         }
 
@@ -57,9 +55,8 @@ class ActorAdapter(
                 parent: ViewGroup,
                 onActorClick: (Actor) -> Unit
             ): ActorViewHolder {
-                val binding: ListItemBinding = DataBindingUtil.inflate(
+                val binding = ListItemArtistBinding.inflate(
                     LayoutInflater.from(parent.context),
-                    R.layout.list_item,
                     parent,
                     false
                 )
