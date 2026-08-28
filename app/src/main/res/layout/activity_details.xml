@@ -85,7 +85,7 @@
                         android:id="@+id/details_image"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@drawable/image_placeholder"
+                        android:background="@drawable/movie"
                         android:scaleType="centerCrop"
                         tools:contentDescription="Poster or profile image"
                         tools:srcCompat="@drawable/ic_movie" />
