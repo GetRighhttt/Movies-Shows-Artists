@@ -36,4 +36,16 @@
     <string name="untitled_movie">Untitled movie</string>
     <string name="untitled_show">Untitled show</string>
     <string name="unknown_artist">Unknown artist</string>
+    <string name="movie_details">Movie details</string>
+    <string name="show_details">Show details</string>
+    <string name="artist_details">Artist details</string>
+    <string name="details_movie_eyebrow">MOVIE</string>
+    <string name="details_show_eyebrow">SHOW</string>
+    <string name="details_artist_eyebrow">ARTIST</string>
+    <string name="first_air_date">First aired</string>
+    <string name="first_air_date_unknown">First air date unavailable</string>
+    <string name="popularity">TMDB popularity</string>
+    <string name="popularity_unknown">Popularity unavailable</string>
+    <string name="details_image_description">%1$s image</string>
+    <string name="open_details">Open details for %1$s</string>
 </resources>

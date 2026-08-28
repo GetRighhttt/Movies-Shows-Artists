@@ -15,6 +15,8 @@ import com.example.movietvartist.databinding.ActivityActorBinding
 import com.example.movietvartist.di.core.data.Injector
 import com.example.movietvartist.presentation.applySystemBarInsets
 import com.example.movietvartist.presentation.configureEdgeToEdge
+import com.example.movietvartist.presentation.details.DetailsActivity
+import com.example.movietvartist.presentation.details.toDetailsContent
 import javax.inject.Inject
 
 class ActorActivity : AppCompatActivity() {
@@ -38,7 +40,9 @@ class ActorActivity : AppCompatActivity() {
         binding.actorRecyclerView.applySystemBarInsets(applyBottom = true)
         supportActionBar?.title = getString(R.string.actors)
 
-        adapter = ActorAdapter()
+        adapter = ActorAdapter { artist ->
+            startActivity(DetailsActivity.createIntent(this, artist.toDetailsContent()))
+        }
         binding.actorRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.actorRecyclerView.adapter = adapter
         loadArtists()

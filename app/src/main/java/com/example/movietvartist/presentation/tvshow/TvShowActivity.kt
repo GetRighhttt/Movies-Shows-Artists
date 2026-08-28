@@ -15,6 +15,8 @@ import com.example.movietvartist.di.core.data.Injector
 import com.example.movietvartist.data.model.tvshow.TvShow
 import com.example.movietvartist.presentation.applySystemBarInsets
 import com.example.movietvartist.presentation.configureEdgeToEdge
+import com.example.movietvartist.presentation.details.DetailsActivity
+import com.example.movietvartist.presentation.details.toDetailsContent
 import javax.inject.Inject
 
 class TvShowActivity : AppCompatActivity() {
@@ -38,7 +40,9 @@ class TvShowActivity : AppCompatActivity() {
         binding.tvRecyclerView.applySystemBarInsets(applyBottom = true)
         supportActionBar?.title = getString(R.string.shows)
 
-        adapter = TvShowAdapter()
+        adapter = TvShowAdapter { show ->
+            startActivity(DetailsActivity.createIntent(this, show.toDetailsContent()))
+        }
         binding.tvRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.tvRecyclerView.adapter = adapter
         loadShows()

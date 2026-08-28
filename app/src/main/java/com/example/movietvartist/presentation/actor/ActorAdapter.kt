@@ -13,19 +13,29 @@ import com.example.movietvartist.R
 import com.example.movietvartist.data.model.actors.Actor
 import com.example.movietvartist.databinding.ListItemBinding
 
-class ActorAdapter : ListAdapter<Actor, ActorAdapter.ActorViewHolder>(DIFF_CALLBACK) {
+class ActorAdapter(
+    private val onActorClick: (Actor) -> Unit
+) : ListAdapter<Actor, ActorAdapter.ActorViewHolder>(DIFF_CALLBACK) {
 
     fun setList(actors: List<Actor>) {
         submitList(actors.toList())
     }
 
-    class ActorViewHolder(private val binding: ListItemBinding) :
+    class ActorViewHolder(
+        private val binding: ListItemBinding,
+        private val onActorClick: (Actor) -> Unit
+    ) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(actor: Actor) {
             binding.apply {
                 titleTextView.text = actor.name?.takeIf { it.isNotBlank() }
                     ?: root.context.getString(R.string.unknown_artist)
+                cardView.contentDescription = root.context.getString(
+                    R.string.open_details,
+                    titleTextView.text
+                )
+                cardView.setOnClickListener { onActorClick(actor) }
                 descriptionLabel.visibility = View.GONE
                 descriptionTextView.visibility = View.GONE
                 releaseDateLabel.visibility = View.GONE
@@ -43,20 +53,23 @@ class ActorAdapter : ListAdapter<Actor, ActorAdapter.ActorViewHolder>(DIFF_CALLB
         }
 
         companion object {
-            fun inflateFrom(parent: ViewGroup): ActorViewHolder {
+            fun inflateFrom(
+                parent: ViewGroup,
+                onActorClick: (Actor) -> Unit
+            ): ActorViewHolder {
                 val binding: ListItemBinding = DataBindingUtil.inflate(
                     LayoutInflater.from(parent.context),
                     R.layout.list_item,
                     parent,
                     false
                 )
-                return ActorViewHolder(binding)
+                return ActorViewHolder(binding, onActorClick)
             }
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ActorViewHolder =
-        ActorViewHolder.inflateFrom(parent)
+        ActorViewHolder.inflateFrom(parent, onActorClick)
 
     override fun onBindViewHolder(holder: ActorViewHolder, position: Int) {
         holder.bind(getItem(position))

@@ -16,6 +16,9 @@
         android:theme="@style/Theme.MovieTVArtist"
         tools:targetApi="31">
         <activity
+            android:name=".presentation.details.DetailsActivity"
+            android:exported="false" />
+        <activity
             android:name=".presentation.tvshow.TvShowActivity"
             android:exported="false" />
         <activity

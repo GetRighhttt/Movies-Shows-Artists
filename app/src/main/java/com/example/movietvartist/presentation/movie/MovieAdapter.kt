@@ -12,19 +12,29 @@ import com.example.movietvartist.R
 import com.example.movietvartist.data.model.movie.Movie
 import com.example.movietvartist.databinding.ListItemBinding
 
-class MovieAdapter : ListAdapter<Movie, MovieAdapter.MovieViewHolder>(DIFF_CALLBACK) {
+class MovieAdapter(
+    private val onMovieClick: (Movie) -> Unit
+) : ListAdapter<Movie, MovieAdapter.MovieViewHolder>(DIFF_CALLBACK) {
 
     fun setList(movies: List<Movie>) {
         submitList(movies.toList())
     }
 
-    class MovieViewHolder(private val binding: ListItemBinding) :
+    class MovieViewHolder(
+        private val binding: ListItemBinding,
+        private val onMovieClick: (Movie) -> Unit
+    ) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(movie: Movie) {
             binding.apply {
                 titleTextView.text = movie.title?.takeIf { it.isNotBlank() }
                     ?: root.context.getString(R.string.untitled_movie)
+                cardView.contentDescription = root.context.getString(
+                    R.string.open_details,
+                    titleTextView.text
+                )
+                cardView.setOnClickListener { onMovieClick(movie) }
                 descriptionTextView.text = movie.overview?.takeIf { it.isNotBlank() }
                     ?: root.context.getString(R.string.no_description)
                 releaseDateTextView.text = movie.releaseDate?.takeIf { it.isNotBlank() }
@@ -42,20 +52,23 @@ class MovieAdapter : ListAdapter<Movie, MovieAdapter.MovieViewHolder>(DIFF_CALLB
         }
 
         companion object {
-            fun inflateFrom(parent: ViewGroup): MovieViewHolder {
+            fun inflateFrom(
+                parent: ViewGroup,
+                onMovieClick: (Movie) -> Unit
+            ): MovieViewHolder {
                 val binding: ListItemBinding = DataBindingUtil.inflate(
                     LayoutInflater.from(parent.context),
                     R.layout.list_item,
                     parent,
                     false
                 )
-                return MovieViewHolder(binding)
+                return MovieViewHolder(binding, onMovieClick)
             }
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder =
-        MovieViewHolder.inflateFrom(parent)
+        MovieViewHolder.inflateFrom(parent, onMovieClick)
 
     override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
         holder.bind(getItem(position))
