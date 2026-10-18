@@ -1,6 +1,6 @@
 # MovieTVArtist
 
-MovieTVArtist is a compact Android discovery app for finding something worth watching and the people behind it. It pulls current movies, shows, and popular artists from TMDB, displays them in focused collections, and keeps the last successful results available through an in-memory cache and Room database.
+MovieTVArtist is an Android app for browsing movies, TV shows, and artists from TMDB. It stores results in an in-memory cache and Room database so previously loaded content remains available when a request fails.
 
 ## Screenshots
 
@@ -23,7 +23,7 @@ MovieTVArtist is a compact Android discovery app for finding something worth wat
 - Opens any movie, show, or artist in a shared details screen.
 - Refreshes each collection from the network without discarding the last good data when a request fails.
 - Uses Room for local persistence and an in-memory cache for fast repeat visits.
-- Uses a clean separation between presentation, domain use cases, data sources, repositories, and dependency injection.
+- Separates presentation, domain use cases, data sources, repositories, and dependency injection.
 
 ## Run it locally
 
@@ -38,7 +38,7 @@ MovieTVArtist is a compact Android discovery app for finding something worth wat
 
 3. Sync the project and run the `app` configuration on an Android 8.0+ device or emulator.
 
-The project targets the current Android toolchain used by this modernization pass: JDK 17, Gradle 9.7.1, Android Gradle Plugin 9.3.0, and compile/target SDK 37.
+The project uses JDK 17, Gradle 9.7.1, Android Gradle Plugin 9.3.0, and compile/target SDK 37.
 
 ## Architecture
 
@@ -60,11 +60,11 @@ Movies, shows, and artists all map into one presentation-level `DetailsContent` 
 - Shows show the poster, full overview, and first air date.
 - Artists show the profile image and TMDB popularity score.
 
-The selected item comes from the app’s existing cached or persisted collection, so opening details does not require another API request. List and detail images are also parsed through one canonical TMDB `w500` URL builder. Using the same URL in both places gives Glide the same cache key, allowing the details screen to reuse an image already loaded by the collection screen.
+The selected item comes from the app's cached or persisted collection, so opening details does not require another API request. List and detail images use the same TMDB `w500` URL builder. Glide can reuse a cached image because both screens request the same URL.
 
 ### Launch experience
 
-The launcher uses AndroidX SplashScreen rather than a dedicated splash activity. A starting theme gives Android the branded background and icon immediately while the process starts, then `postSplashScreenTheme` hands the existing `HomeActivity` back to the regular app theme. This avoids duplicate splash screens on Android 12+, adds no artificial loading delay, and provides the same launch behavior on the app’s older supported Android versions.
+The launcher uses AndroidX SplashScreen. The starting theme displays the app background and icon during startup, then `postSplashScreenTheme` applies the regular theme to `HomeActivity`. There is no separate splash activity or timed loading delay.
 
 ## Stack
 
@@ -82,4 +82,4 @@ Movie and television data and imagery are provided by [TMDB](https://www.themovi
 
 ## License
 
-See [LICENSE](LICENSE).
+This repository does not include a license file.
