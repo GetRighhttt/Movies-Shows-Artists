@@ -1,5 +1,7 @@
 # MovieTVArtist
 
+![Film strips curl across a dim theater lit in amber and purple](docs/readme-header.jpg)
+
 MovieTVArtist is an Android app for browsing movies, TV shows, and artists from TMDB. It stores results in an in-memory cache and Room database so previously loaded content remains available when a request fails.
 
 ## Screenshots
